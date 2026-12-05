@@ -1,0 +1,58 @@
+version: '3.8'
+
+services:
+  db:
+    image: pgvector/pgvector:pg15
+    container_name: plasmatec_db
+    restart: always
+    environment: 
+      - POSTGRES_USER=${POSTGRES_USER}
+      - POSTGRES_PASSWORD=${POSTGRES_PASSWORD}
+      - POSTGRES_DB=${POSTGRES_DB}
+    volumes:
+      - db_data:/var/lib/postgresql/data
+
+  telegram-bot:
+    build: .
+    container_name: plasmatec_bot
+    restart: always
+    environment: 
+      - TELEGRAM_BOT_TOKEN=${TELEGRAM_BOT_TOKEN}
+      - POSTGRES_USER=${POSTGRES_USER}
+      - POSTGRES_PASSWORD=${POSTGRES_PASSWORD}
+      - POSTGRES_DB=${POSTGRES_DB}
+      - DB_HOST=${DB_HOST}
+      - DB_PORT=${DB_PORT}
+      - GEMINI_API_KEY=${GEMINI_API_KEY}
+      - GOOGLE_CREDS=${GOOGLE_CREDS}
+      - ADMIN_IDS=${ADMIN_IDS}
+      - GOOGLE_SHEET_NAME=${GOOGLE_SHEET_NAME}
+    depends_on:
+      - db
+    volumes:
+      - ./downloads:/app/downloads
+    command: sh -c "pip install -r requirements.txt && python bot.py"
+
+  data-worker:
+    build: .
+    container_name: plasmatec_worker
+    restart: always
+    environment: 
+      - TELEGRAM_BOT_TOKEN=${TELEGRAM_BOT_TOKEN}
+      - POSTGRES_USER=${POSTGRES_USER}
+      - POSTGRES_PASSWORD=${POSTGRES_PASSWORD}
+      - POSTGRES_DB=${POSTGRES_DB}
+      - DB_HOST=${DB_HOST}
+      - DB_PORT=${DB_PORT}
+      - GEMINI_API_KEY=${GEMINI_API_KEY}
+      - GOOGLE_CREDS=${GOOGLE_CREDS}
+      - GOOGLE_SHEET_NAME=${GOOGLE_SHEET_NAME}
+      - PYTHONUNBUFFERED=${PYTHONUNBUFFERED}
+    depends_on:
+      - db
+    volumes:
+      - ./downloads:/app/downloads
+    command: sh -c "pip install -r requirements.txt && python worker.py"
+
+volumes:
+  db_data:

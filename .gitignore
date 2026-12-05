@@ -1,0 +1,30 @@
+# Ключі та змінні оточення
+.env
+.env.prod
+.env.*
+
+# Віртуальне оточення Python
+.venv/
+venv/
+env/
+
+# Системний кеш Python (сміттєві файли)
+__pycache__/
+*.pyc
+
+# Папки з локальними PDF-файлами (щоб не заливати тести на GitHub)
+downloads/
+incoming/
+
+# Файли конфігурації IDE (наприклад, від VS Code)
+.vscode/
+
+credentials.json
+
+test_search.py
+test_vector.py
+
+*.xlsx
+##
+# Допоміжні та тестові скрипти, переміщені в окрему папку
+dop_file/
